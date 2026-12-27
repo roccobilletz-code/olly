@@ -8,14 +8,14 @@ import type { ScanRow, SiteRow } from "@/lib/types";
 type SiteView = SiteRow & { latest: ScanRow | null };
 
 export default function ReportsPage() {
-  const { t, rp } = useLang();
+  const { t, rp, region } = useLang();
   const [sites, setSites] = useState<SiteView[] | null>(null);
 
   useEffect(() => {
-    void fetch("/api/dashboard")
+    void fetch(`/api/dashboard?region=${region}`)
       .then((response) => response.json())
       .then((data: { sites: SiteView[] }) => setSites(data.sites || []));
-  }, []);
+  }, [region]);
 
   if (!sites) return <p>…</p>;
 

@@ -4,12 +4,13 @@ import { newId } from "@/lib/ids";
 import { listSites } from "@/lib/queries";
 import { assertPublicUrl, ScanUrlError } from "@/lib/ssrf";
 import { getWorkspaceId } from "@/lib/workspace";
+import { resolveRegion } from "@/lib/region-server";
 
 export const runtime = "nodejs";
 
-export async function GET() {
+export async function GET(request: Request) {
   const workspaceId = await getWorkspaceId();
-  const sites = await listSites(workspaceId);
+  const sites = await listSites(workspaceId, resolveRegion(request));
   return NextResponse.json({ sites });
 }
 

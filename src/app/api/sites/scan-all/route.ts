@@ -21,7 +21,7 @@ export async function POST(request: Request) {
     explicit = undefined;
   }
   const region = resolveRegion(request, explicit);
-  const sites = (await listSites(workspaceId)).slice(0, 5);
+  const sites = (await listSites(workspaceId, region)).slice(0, 5);
   const results: { siteId: string; scanId?: string; error?: string }[] = [];
   for (const site of sites) {
     try {

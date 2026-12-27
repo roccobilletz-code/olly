@@ -1,5 +1,5 @@
 import { sql } from "./db";
-import type { AlertRow, ScanResult, ScanRow, SiteRow } from "./types";
+import type { AlertRow, Region, ScanResult, ScanRow, SiteRow } from "./types";
 
 function parseResult(value: unknown): ScanResult | null {
   if (!value) return null;
@@ -13,10 +13,23 @@ function parseResult(value: unknown): ScanResult | null {
   return value as ScanResult;
 }
 
-export async function listSites(workspaceId: string): Promise<SiteRow[]> {
+/**
+ * Sites for a workspace. When a region is given, demo sites seeded for the
+ * other region are hidden (samples without a sample_region are German/EU demos).
+ * User-added sites are shown in both regions.
+ */
+export async function listSites(workspaceId: string, region?: Region): Promise<SiteRow[]> {
+  if (!region) {
+    return sql<SiteRow>(
+      "select id, workspace_id, url, name, is_sample, created_at from sites where workspace_id = $1 order by is_sample desc, created_at asc",
+      [workspaceId],
+    );
+  }
   return sql<SiteRow>(
-    "select id, workspace_id, url, name, is_sample, created_at from sites where workspace_id = $1 order by is_sample desc, created_at asc",
-    [workspaceId],
+    `select id, workspace_id, url, name, is_sample, created_at from sites
+     where workspace_id = $1 and (not is_sample or coalesce(sample_region, 'de') = $2)
+     order by is_sample desc, created_at asc`,
+    [workspaceId, region],
   );
 }
 
@@ -64,11 +77,20 @@ export async function getScanPublic(scanId: string): Promise<ScanRow | null> {
   return { ...row, result: parseResult(row.result) };
 }
 
-export async function listAlerts(workspaceId: string): Promise<AlertRow[]> {
+export async function listAlerts(workspaceId: string, region?: Region): Promise<AlertRow[]> {
+  if (!region) {
+    return sql<AlertRow>(
+      `select id, workspace_id, site_id, scan_id, kind, summary_de, summary_en, created_at
+       from alerts where workspace_id = $1 order by created_at desc limit 20`,
+      [workspaceId],
+    );
+  }
   return sql<AlertRow>(
-    `select id, workspace_id, site_id, scan_id, kind, summary_de, summary_en, created_at
-     from alerts where workspace_id = $1 order by created_at desc limit 20`,
-    [workspaceId],
+    `select a.id, a.workspace_id, a.site_id, a.scan_id, a.kind, a.summary_de, a.summary_en, a.created_at
+     from alerts a join sites s on s.id = a.site_id
+     where a.workspace_id = $1 and (not s.is_sample or coalesce(s.sample_region, 'de') = $2)
+     order by a.created_at desc limit 20`,
+    [workspaceId, region],
   );
 }
 
