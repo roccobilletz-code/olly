@@ -8,7 +8,7 @@ import type { ScanRow, SiteRow } from "@/lib/types";
 type SiteView = SiteRow & { latest: ScanRow | null };
 
 export default function ReportsPage() {
-  const { t } = useLang();
+  const { t, rp } = useLang();
   const [sites, setSites] = useState<SiteView[] | null>(null);
 
   useEffect(() => {
@@ -32,7 +32,7 @@ export default function ReportsPage() {
             <p>
               {t.scoreLabel}: {site.latest?.score ?? t.never}
             </p>
-            <Link href={`/report/${site.id}`} className="button-link">
+            <Link href={rp(`/report/${site.id}`)} className="button-link">
               {t.report}
             </Link>
           </article>

@@ -9,7 +9,7 @@ import type { ScanResult } from "@/lib/types";
 
 export default function ScanPage() {
   const { id } = useParams<{ id: string }>();
-  const { t } = useLang();
+  const { t, rp } = useLang();
   const [result, setResult] = useState<ScanResult | null>(null);
   const [error, setError] = useState("");
 
@@ -31,9 +31,9 @@ export default function ScanPage() {
   return (
     <div className="stack">
       <p>
-        <Link href="/">{t.back}</Link>
+        <Link href={rp("/")}>{t.back}</Link>
         {" · "}
-        <Link href="/dashboard">{t.openDash}</Link>
+        <Link href={rp("/dashboard")}>{t.openDash}</Link>
       </p>
       <ResultsView result={result} />
     </div>

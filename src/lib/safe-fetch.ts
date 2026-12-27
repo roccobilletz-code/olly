@@ -3,7 +3,7 @@ import { assertPublicUrl, ScanUrlError } from "./ssrf";
 const USER_AGENT = "Olly/1.0 (website watchdog; +https://heyolly.de)";
 const MAX_REDIRECTS = 5;
 const DEFAULT_TIMEOUT_MS = 8000;
-const MAX_BODY_BYTES = 1_500_000;
+const MAX_BODY_BYTES = 5_000_000;
 
 export type SafeResponse = {
   url: string;

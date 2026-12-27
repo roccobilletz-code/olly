@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MarkerCircle } from "./MarkerCircle";
 import { OwlMark } from "./OwlMark";
 import { useLang } from "./LanguageProvider";
@@ -48,12 +48,18 @@ function barsFor(score: number) {
 }
 
 export function HomeScanner() {
-  const { t } = useLang();
+  const { t, region, rp } = useLang();
   const [url, setUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [scanId, setScanId] = useState("");
   const [result, setResult] = useState<ScanResult | null>(null);
+
+  useEffect(() => {
+    setResult(null);
+    setScanId("");
+    setError("");
+  }, [region]);
 
   const previewRows = useMemo<PreviewRow[]>(
     () => [
@@ -68,6 +74,33 @@ export function HomeScanner() {
 
   const liveRows = useMemo<PreviewRow[] | null>(() => {
     if (!result) return null;
+    if (region === "us" || result.region === "us") {
+      const count = (prefix: string) =>
+        result.findings.filter((finding) => finding.id.startsWith(prefix) && (finding.status === "fail" || finding.status === "warn")).length;
+      const group = (label: string, prefix: string, ids: string[], okText: string): PreviewRow => {
+        const status = worst(result.findings, ids);
+        const issues = count(prefix);
+        return {
+          label,
+          status: issues === 0 ? okText : issues === 1 ? "1 issue" : issues + " issues",
+          tone: toneOf(status),
+          bars: barsFor(status === "pass" ? 94 : status === "warn" ? 72 : 52),
+        };
+      };
+      const broken = result.brokenLinks.length;
+      return [
+        group(t.rowWithdrawal, "us-ada-", ["us-ada-"], "WCAG basics OK"),
+        group(t.rowCookies, "us-ccpa-", ["us-ccpa-"], t.statusLeaksNone),
+        group(t.rowImpressum, "us-ftc-", ["us-ftc-"], t.statusImpressumOk),
+        group(t.rowA11y, "us-sec-", ["us-sec-", "us-cookie-", "us-dmca-"], "OK"),
+        {
+          label: t.rowLinks,
+          status: broken === 0 ? t.statusLinksNone : broken + " " + t.statusLinks,
+          tone: broken === 0 ? "pass" : "fail",
+          bars: barsFor(result.moduleScores.links),
+        },
+      ];
+    }
     const withdrawal = worst(result.findings, ["widerruf"]);
     const cookies = worst(result.findings, ["trackers", "fonts"]);
     const legal = worst(result.findings, ["impressum", "datenschutz", "legal-page-"]);
@@ -110,7 +143,7 @@ export function HomeScanner() {
         bars: barsFor(result.moduleScores.links),
       },
     ];
-  }, [result, t]);
+  }, [result, t, region]);
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -120,7 +153,7 @@ export function HomeScanner() {
       const response = await fetch("/api/scan", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ url }),
+        body: JSON.stringify({ url, region }),
       });
       const data = (await response.json()) as { scanId?: string; error?: string };
       if (!response.ok || !data.scanId) {
@@ -227,7 +260,7 @@ export function HomeScanner() {
               ))}
             </ul>
             <div className="preview-actions">
-              <Link href={pdfHref} className="pdf-link">
+              <Link href={result && scanId ? rp(pdfHref) : rp("/reports")} className="pdf-link">
                 <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
                   <path d="M4 1.5h5.2L12.5 5v9.5H4V1.5Z" fill="none" stroke="currentColor" strokeWidth="1.4" />
                   <path d="M9 1.5V5h3.5" fill="none" stroke="currentColor" strokeWidth="1.4" />

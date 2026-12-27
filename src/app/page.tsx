@@ -7,7 +7,7 @@ import { WaitlistForm } from "@/components/WaitlistForm";
 import { useLang } from "@/components/LanguageProvider";
 
 export default function HomePage() {
-  const { t } = useLang();
+  const { t, rp } = useLang();
   const checks = [
     t.checkWiderruf,
     t.checkCookies,
@@ -45,7 +45,7 @@ export default function HomePage() {
                 <span className="alert-mark">09:41</span>
                 <div>
                   <strong>{t.timeline1}</strong>
-                  <small>mein-shop.de</small>
+                  <small>{t.previewSite}</small>
                 </div>
               </li>
               <li>
@@ -114,7 +114,7 @@ export default function HomePage() {
                 </tr>
               </tbody>
             </table>
-            <Link href="/dashboard">{t.featDashCta} →</Link>
+            <Link href={rp("/dashboard")}>{t.featDashCta} →</Link>
           </article>
           <article className="card feature-card">
             <p className="card-kicker">02</p>
@@ -144,7 +144,7 @@ export default function HomePage() {
               <strong>{t.reportTitle}</strong>
               <span>94 / 100 · {t.protected}</span>
             </div>
-            <Link href="/reports">{t.navReport} →</Link>
+            <Link href={rp("/reports")}>{t.navReport} →</Link>
           </article>
         </div>
       </section>

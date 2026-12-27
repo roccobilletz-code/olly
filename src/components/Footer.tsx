@@ -5,7 +5,7 @@ import { OwlMark } from "./OwlMark";
 import { useLang } from "./LanguageProvider";
 
 export function Footer() {
-  const { t } = useLang();
+  const { t, rp } = useLang();
   return (
     <footer className="site-footer">
       <div className="wrap footer-inner">
@@ -20,9 +20,9 @@ export function Footer() {
         </div>
         <p>{t.disclaimer}</p>
         <p>
-          <Link href="/impressum">{t.impressum}</Link>
+          <Link href={rp("/impressum")}>{t.impressum}</Link>
           {" · "}
-          <Link href="/datenschutz">{t.privacy}</Link>
+          <Link href={rp("/datenschutz")}>{t.privacy}</Link>
         </p>
       </div>
     </footer>

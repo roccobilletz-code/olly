@@ -17,7 +17,7 @@ export function DashboardClient({
   alerts: AlertRow[];
   onReload: () => Promise<void>;
 }) {
-  const { t, lang } = useLang();
+  const { t, lang, region, rp } = useLang();
   const router = useRouter();
   const [name, setName] = useState("");
   const [url, setUrl] = useState("");
@@ -47,21 +47,21 @@ export function DashboardClient({
   async function rescan(siteId: string) {
     setBusy(siteId);
     setError("");
-    const response = await fetch(`/api/sites/${siteId}/scan`, { method: "POST" });
+    const response = await fetch(`/api/sites/${siteId}/scan`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ region }) });
     const data = (await response.json()) as { scanId?: string; error?: string };
     setBusy("");
     if (!response.ok) {
       setError(data.error || t.failed);
       return;
     }
-    if (data.scanId) router.push(`/scan/${data.scanId}`);
+    if (data.scanId) router.push(rp(`/scan/${data.scanId}`));
     else await onReload();
   }
 
   async function rescanAll() {
     setBusy("all");
     setError("");
-    const response = await fetch("/api/sites/scan-all", { method: "POST" });
+    const response = await fetch("/api/sites/scan-all", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ region }) });
     const data = (await response.json()) as { error?: string };
     setBusy("");
     if (!response.ok) {
@@ -140,8 +140,8 @@ export function DashboardClient({
                 ))}
             </div>
             <div className="site-actions">
-              <Link href={`/dashboard/${site.id}`}>{t.view}</Link>
-              <Link href={`/report/${site.id}`}>{t.report}</Link>
+              <Link href={rp(`/dashboard/${site.id}`)}>{t.view}</Link>
+              <Link href={rp(`/report/${site.id}`)}>{t.report}</Link>
               <button type="button" onClick={() => rescan(site.id)} disabled={busy === site.id}>
                 {busy === site.id ? t.scanning : t.rescan}
               </button>

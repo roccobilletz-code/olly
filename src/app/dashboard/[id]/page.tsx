@@ -9,7 +9,7 @@ import type { ScanRow, SiteRow } from "@/lib/types";
 
 export default function SiteDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const { t, lang } = useLang();
+  const { t, lang, rp } = useLang();
   const [site, setSite] = useState<SiteRow | null>(null);
   const [history, setHistory] = useState<ScanRow[]>([]);
   const [error, setError] = useState("");
@@ -35,7 +35,7 @@ export default function SiteDetailPage() {
   return (
     <div className="stack">
       <p>
-        <Link href="/dashboard">{t.back}</Link>
+        <Link href={rp("/dashboard")}>{t.back}</Link>
       </p>
       <h1>{site.name}</h1>
       <p className="muted">
@@ -43,7 +43,7 @@ export default function SiteDetailPage() {
         {site.is_sample ? ` · ${t.sample}` : ""}
       </p>
       <p>
-        <Link href={`/report/${site.id}`}>{t.report}</Link>
+        <Link href={rp(`/report/${site.id}`)}>{t.report}</Link>
       </p>
       <section className="card">
         <h2>{t.history}</h2>
@@ -54,7 +54,7 @@ export default function SiteDetailPage() {
               {scan.status === "completed" ? (
                 <>
                   {" · "}
-                  <Link href={`/scan/${scan.id}`}>{t.view}</Link>
+                  <Link href={rp(`/scan/${scan.id}`)}>{t.view}</Link>
                 </>
               ) : (
                 ` · ${scan.status}`

@@ -1,13 +1,15 @@
 import { safeFetch } from "../safe-fetch";
-import type { LayoutFingerprint, ScanResult } from "../types";
+import type { Finding, LayoutFingerprint, ScanResult } from "../types";
 import { runA11yChecks } from "./a11y";
 import { findLegalLinks, loadHtml } from "./html";
 import { buildFingerprint, diffFingerprints, layoutFindings } from "./layout";
 import { runLegalChecks } from "./legal";
 import { runLinkChecks } from "./links";
+import { runUsChecks } from "./us";
+import type { Region } from "../types";
 import { scoreFindings } from "./score";
 
-export async function runScan(url: string, previous: LayoutFingerprint | null): Promise<ScanResult> {
+export async function runScan(url: string, previous: LayoutFingerprint | null, region: Region = "de"): Promise<ScanResult> {
   const page = await safeFetch(url, { timeoutMs: 9000 });
   if (page.status >= 400) {
     throw new Error(`The website responded with status ${page.status}`);
@@ -36,8 +38,17 @@ export async function runScan(url: string, previous: LayoutFingerprint | null): 
     }
   }
 
-  const legal = runLegalChecks(page, $, extraPages);
-  const a11y = runA11yChecks($);
+  let legal: Finding[];
+  let a11y: Finding[];
+  if (region === "us") {
+    const us = await runUsChecks(page, $);
+    legal = us.findings.filter((finding) => finding.module !== "a11y");
+    a11y = us.findings.filter((finding) => finding.module === "a11y");
+    for (const p of us.pagesScanned) if (!pagesScanned.includes(p)) pagesScanned.push(p);
+  } else {
+    legal = runLegalChecks(page, $, extraPages);
+    a11y = runA11yChecks($);
+  }
   const links = await runLinkChecks($, page.finalUrl);
   const fingerprint = await buildFingerprint($, page.body, page.finalUrl);
   const layoutDiff = diffFingerprints(previous, fingerprint);
@@ -59,5 +70,6 @@ export async function runScan(url: string, previous: LayoutFingerprint | null): 
     layoutDiff,
     engine: { html: true, screenshot: Boolean(fingerprint.screenshotHash) },
     httpStatus: page.status,
+    region,
   };
 }

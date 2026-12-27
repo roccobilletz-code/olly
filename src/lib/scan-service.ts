@@ -3,12 +3,13 @@ import { newId } from "./ids";
 import { previousFingerprint } from "./queries";
 import { runScan } from "./scanner/run";
 import { ScanUrlError, normalizeScanUrl } from "./ssrf";
-import type { ScanResult } from "./types";
+import type { Region, ScanResult } from "./types";
 
 export async function executeAndStoreScan(options: {
   workspaceId: string;
   url: string;
   siteId?: string | null;
+  region?: Region;
 }): Promise<{ scanId: string; result: ScanResult }> {
   const normalized = normalizeScanUrl(options.url).toString();
   const scanId = newId();
@@ -19,7 +20,7 @@ export async function executeAndStoreScan(options: {
 
   try {
     const previous = await previousFingerprint(options.workspaceId, options.siteId ?? null, normalized);
-    const result = await runScan(normalized, previous);
+    const result = await runScan(normalized, previous, options.region ?? "de");
     await sql(
       `update scans set status = 'completed', score = $2, result = $3::jsonb, finished_at = now(), url = $4 where id = $1`,
       [scanId, result.score, JSON.stringify(result), result.finalUrl],

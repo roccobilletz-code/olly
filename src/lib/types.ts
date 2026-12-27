@@ -1,4 +1,5 @@
 export type Lang = "de" | "en";
+export type Region = "us" | "de";
 export type CheckStatus = "pass" | "warn" | "fail" | "info";
 export type ModuleId = "legal" | "a11y" | "links" | "layout";
 
@@ -56,6 +57,8 @@ export type ScanResult = {
   layoutDiff: LayoutDiff | null;
   engine: { html: true; screenshot: boolean };
   httpStatus: number;
+  /** Compliance regime used for this scan. Missing on older scans = "de". */
+  region?: Region;
 };
 
 export type SiteRow = {
